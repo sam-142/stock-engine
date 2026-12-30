@@ -2,7 +2,7 @@
 
 Works out which sizes customers wanted when some had sold out, so the next launch can be stocked better. The data work is Python and PostgreSQL; the engine is C++.
 
-So far it imports a Shopify order export, measures how fast each size sells while it is in stock, and forecasts demand for a new design. Stock recommendations come next: see the [roadmap](ROADMAP.md).
+So far it imports a Shopify order export, measures how fast each size sells while it is in stock, and forecasts demand for a new design.
 
 ## Run it
 
