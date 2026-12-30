@@ -79,12 +79,18 @@ Write each part from a blank file, then compare it with the earlier test version
 
 **Day 4: learn and imagine**
 
-- [ ] Write `log_exactly` and `log_at_least`. The design doesn't name the distribution; a negative binomial fits its "typical size plus randomness" description.
-- [ ] Write `learn` with 200,000 weighted guesses.
-- [ ] Generate 100,000 possible launches and split each one by size speed.
-- [ ] Fix the random seed so runs can be repeated.
+- [x] Write `log_exactly` and `log_at_least`. The design doesn't name the distribution; a negative binomial fits its "typical size plus randomness" description.
+- [x] Write `learn` with 200,000 weighted guesses.
+- [x] Generate 100,000 possible launches and split each one by size speed.
+- [x] Fix the random seed so runs can be repeated.
 
 **Done when:** predicting each tee result from the ones before it gives middle values near 85, 81, 80 and 81. A clear mismatch means finding out why, not tuning until it fits.
+
+**Status:** done. The middle values are 85, 81, 79 and 81. Three things to carry forward:
+
+- The design's numbers match a negative binomial with a starting guess of about 50 per design. Neither was written down before; both are now in `forecast.hpp`.
+- The done-when check above lets a design learn from another in the same launch, which a real forecast couldn't do. Use `backtest` as it runs by default, with earlier launches only, for the day 6 scores.
+- Size speeds are treated as exact, so ranges for single sizes are a little too narrow.
 
 **Day 5: buy**
 

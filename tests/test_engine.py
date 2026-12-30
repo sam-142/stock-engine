@@ -8,7 +8,7 @@ import pytest
 
 from pipeline.database import load, read_launches, write_engine_files
 from pipeline.parse_export import SIZES, read_export
-from pipeline.reference import read_designs, size_speeds
+from pipeline.reference import forecast_range, read_designs, size_speeds
 from tests.conftest import EXAMPLE, ROOT, SCHEMA
 
 ENGINE = ROOT / "build" / "stock_engine"
@@ -44,6 +44,48 @@ def test_example_export(conn, tmp_path):
     compare(tmp_path, "2025-08", "tee")
     shorts = compare(tmp_path, kind="shorts")
     assert shorts["XS"] == shorts["XL"] == 0
+
+
+def close_to(expected):
+    """Within 2 items or 3%: the C++ forecasts use random draws, the Python ones do not."""
+    return pytest.approx(expected, abs=2, rel=0.03)
+
+
+def ranges(rows):
+    return [int(row[name]) for row in rows for name in ("low", "middle", "high")]
+
+
+def test_forecast_matches_the_exact_calculation(conn, tmp_path):
+    load(conn, read_export(EXAMPLE), read_launches(), SCHEMA)
+    write_engine_files(conn, tmp_path, SCHEMA)
+    results = {}
+    for (launch, design, _, kind), (sales, sold_out) in read_designs(tmp_path).items():
+        if kind == "tee":
+            units, out = results.get((launch, design), (0, False))
+            results[launch, design] = (units + len(sales),
+                                       out or any(m != float("inf") for m in sold_out.values()))
+    assert any(out for _, out in results.values()) and not all(out for _, out in results.values())
+    rows = run("forecast", tmp_path, "--kind", "tee")
+    assert ranges(rows[-1:]) == close_to(list(forecast_range(list(results.values()))))
+    before = [result for (launch, _), result in results.items() if launch < "2025-08"]
+    rows = run("forecast", tmp_path, "--kind", "tee", "--before", "2025-08")
+    assert ranges(rows[-1:]) == close_to(list(forecast_range(before)))
+
+
+def test_forecast_repeats_and_barely_depends_on_the_seed(tmp_path):
+    run("simulate", tmp_path)
+    first, again, other = (run("forecast", tmp_path, "--kind", "tee", "--seed", seed)
+                           for seed in (1, 1, 2))
+    assert first == again
+    assert ranges(other) == close_to(ranges(first))
+
+
+def test_real_forecasts(conn, tmp_path, real_export):
+    """The forecast table in the design. Runs only where the private export exists."""
+    load(conn, read_export(real_export), read_launches(), SCHEMA)
+    write_engine_files(conn, tmp_path, SCHEMA)
+    rows = run("backtest", tmp_path, "--kind", "tee", "--using", "results")
+    assert ranges(rows) == close_to([41, 85, 159, 44, 81, 134, 48, 80, 122, 50, 81, 124])
 
 
 def test_real_export(conn, tmp_path, real_export):

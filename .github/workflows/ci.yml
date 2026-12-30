@@ -13,5 +13,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: docker compose up -d --wait
       - run: cmake -S engine -B build && cmake --build build --parallel
-      - run: ctest --test-dir build --output-on-failure
+      - run: ctest --test-dir build --parallel 4 --output-on-failure
       - run: uv run pytest
