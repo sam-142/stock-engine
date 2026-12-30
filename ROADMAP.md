@@ -38,18 +38,18 @@ Real costs and stock counts stay out of the repo, like the raw export.
 
 **Day 1: read the export safely**
 
-- [ ] Add a `.gitignore` covering `data/private/` **before** the export goes anywhere near this folder. The repo is public.
-- [ ] Write a small made-up export with the same columns, including orders with several items. Tests and CI use this, never the real file.
-- [ ] Parse the export, handling the shorter rows used by orders with several items.
-- [ ] Drop names, emails, phone numbers and addresses as the file is read, so they never reach the database.
-- [ ] Decide how refunded and cancelled orders count, and write the rule down.
+- [x] Add a `.gitignore` covering `private/` **before** the export goes anywhere near this folder. The repo is public.
+- [x] Write a small made-up export with the same columns, including orders with several items. Tests and CI use this, never the real file.
+- [x] Parse the export, handling the shorter rows used by orders with several items.
+- [x] Drop names, emails, phone numbers and addresses as the file is read, so they never reach the database.
+- [x] Decide how refunded and cancelled orders count, and write the rule down. They count as sales; see the README.
 
 **Day 2: store and check it**
 
-- [ ] Run PostgreSQL in Docker with a `compose.yaml`.
-- [ ] Create tables for launches, products, orders and items.
-- [ ] Write the checks below as automated tests.
-- [ ] Export one plain sales file for the engine (launch, product, size, minutes since launch). The C++ then needs no database driver.
+- [x] Run PostgreSQL in Docker with a `compose.yaml`.
+- [x] Create tables for launches, products, orders and items.
+- [x] Write the checks below as automated tests.
+- [x] Export one plain sales file for the engine (launch, product, size, minutes since launch). The C++ then needs no database driver.
 
 **Done when:**
 
@@ -57,18 +57,25 @@ Real costs and stock counts stay out of the repo, like the raw export.
 - Without the founder's test order, the launches hold 93, 154 and 217 items.
 - A search of every table finds no customer details.
 
+**Status:** done, and checked by the tests.
+
 ## Days 3 to 5: engine
 
 Write each part from a blank file, then compare it with the earlier test version. Write a plain Python version of each step alongside it, and have the tests compare the two.
 
 **Day 3: simulator and size speeds**
 
-- [ ] Set up CMake, a test runner and CI.
-- [ ] Build the launch simulator first. It knows the true demand, so it can test everything after it.
-- [ ] Write `size_speeds`.
-- [ ] Test the edge cases: a size that never sells out, a size a product doesn't come in, and two sales in the same minute.
+- [x] Set up CMake, a test runner and CI.
+- [x] Build the launch simulator first. It knows the true demand, so it can test everything after it.
+- [x] Write `size_speeds`.
+- [x] Test the edge cases: a size that never sells out, a size a product doesn't come in, and two sales in the same minute.
 
 **Done when:** speeds recover the true sizes on large simulated launches, and August gives about 15% XS, 24% S, 32% M, 21% L and 7% XL.
+
+**Status:** done. Two things to carry forward:
+
+- The design's `size_speeds` gave XS and XL 50% each for products that don't come in those sizes. This version leaves such sizes out.
+- The design's figures for all launches together only appear if August's tees sold out and May's and June's did not. That assumption is now set in `config/launches.csv`.
 
 **Day 4: learn and imagine**
 
